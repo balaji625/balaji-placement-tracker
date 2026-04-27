@@ -8,6 +8,8 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute, PublicOnlyRoute } from "@/components/ProtectedRoute";
 import { Layout } from "@/components/Layout";
 import Dashboard from "./pages/Dashboard";
+import Landing from "./pages/Landing";
+import { useAuth } from "@/contexts/AuthContext";
 import DSATracker from "./pages/DSATracker";
 import WebDev from "./pages/WebDev";
 import Python from "./pages/Python";
@@ -30,6 +32,18 @@ const Protected = ({ children }: { children: React.ReactNode }) => (
   </ProtectedRoute>
 );
 
+const IndexRoute = () => {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  return user ? (
+    <Protected>
+      <Dashboard />
+    </Protected>
+  ) : (
+    <Landing />
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -45,7 +59,7 @@ const App = () => (
               <Route path="/forgot-password" element={<PublicOnlyRoute><ForgotPassword /></PublicOnlyRoute>} />
 
               {/* Protected app routes */}
-              <Route path="/" element={<Protected><Dashboard /></Protected>} />
+              <Route path="/" element={<IndexRoute />} />
               <Route path="/dsa" element={<Protected><DSATracker /></Protected>} />
               <Route path="/webdev" element={<Protected><WebDev /></Protected>} />
               <Route path="/python" element={<Protected><Python /></Protected>} />
